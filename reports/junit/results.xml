@@ -1,0 +1,48 @@
+<testsuites id="" name="" tests="15" failures="0" skipped="0" errors="0" time="240.56407000000002">
+<testsuite name="setup\auth.setup.ts" timestamp="2026-11-06T13:37:52.365Z" hostname="setup" tests="1" failures="0" skipped="0" time="18.006" errors="0">
+<testcase name="authenticate as admin" classname="setup\auth.setup.ts" time="18.006">
+<system-out>
+<![CDATA[[2026-11-06T13:38:05.159Z] [INFO] Authenticating as admin on https://opensource-demo.orangehrmlive.com (env: demo)
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="auth\login.spec.ts" timestamp="2026-11-06T13:37:52.365Z" hostname="chromium" tests="5" failures="0" skipped="0" time="63.753" errors="0">
+<testcase name="Authentication › admin can log in with valid credentials" classname="auth\login.spec.ts" time="13.76">
+</testcase>
+<testcase name="Authentication › login fails with invalid password" classname="auth\login.spec.ts" time="11.95">
+</testcase>
+<testcase name="Authentication › login fails with unknown username" classname="auth\login.spec.ts" time="11.577">
+</testcase>
+<testcase name="Authentication › required validation is shown for empty fields" classname="auth\login.spec.ts" time="8.202">
+</testcase>
+<testcase name="Authentication › user can log out" classname="auth\login.spec.ts" time="18.264">
+</testcase>
+</testsuite>
+<testsuite name="employee\employee-lifecycle.spec.ts" timestamp="2026-11-06T13:37:52.365Z" hostname="chromium" tests="7" failures="0" skipped="0" time="110.842" errors="0">
+<testcase name="Employee lifecycle › 1. admin creates a new employee" classname="employee\employee-lifecycle.spec.ts" time="17.334">
+<system-out>
+<![CDATA[[2026-11-06T13:39:45.859Z] [INFO] Created employee Lucassxnrd (Id 7237259927, empNumber 419)
+]]>
+</system-out>
+</testcase>
+<testcase name="Employee lifecycle › 2. new employee is searchable in the PIM list" classname="employee\employee-lifecycle.spec.ts" time="12.294">
+</testcase>
+<testcase name="Employee lifecycle › 3. admin creates an ESS login for the employee" classname="employee\employee-lifecycle.spec.ts" time="20.323">
+</testcase>
+<testcase name="Employee lifecycle › 4. ESS user has restricted access" classname="employee\employee-lifecycle.spec.ts" time="10.75">
+</testcase>
+<testcase name="Employee lifecycle › 5. admin updates the employee details" classname="employee\employee-lifecycle.spec.ts" time="19.551">
+</testcase>
+<testcase name="Employee lifecycle › 6. admin deletes the ESS user and the employee" classname="employee\employee-lifecycle.spec.ts" time="23.017">
+</testcase>
+<testcase name="Employee lifecycle › 7. deleted user can no longer log in" classname="employee\employee-lifecycle.spec.ts" time="7.573">
+</testcase>
+</testsuite>
+<testsuite name="rbac\admin-access.spec.ts" timestamp="2026-11-06T13:37:52.365Z" hostname="chromium" tests="2" failures="0" skipped="0" time="21.383" errors="0">
+<testcase name="Role-based access - Admin role › admin sees administrative modules in the menu" classname="rbac\admin-access.spec.ts" time="11.833">
+</testcase>
+<testcase name="Role-based access - Admin role › admin can open User Management and PIM" classname="rbac\admin-access.spec.ts" time="9.55">
+</testcase>
+</testsuite>
+</testsuites>
