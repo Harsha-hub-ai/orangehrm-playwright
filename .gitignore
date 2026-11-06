@@ -1,15 +1,29 @@
 node_modules/
 .auth/
 test-results/
+playwright-report/
 blob-report/
 playwright/.cache/
+reports/html-report/
+reports/junit/
+reports/json/
+coverage/
+dist/
 *.log
+*.pem
+*.key
+*.p12
+.npmrc
+.env
+.env.*
+!.env.example
+!env/.env.demo
+!env/.env.example
 .DS_Store
 .vscode/
 .idea/
 
-# Real secrets never get committed - only the template and the public demo env
+# Keep real environment credentials out of Git. The demo credentials are public.
 env/.env.qa
 env/.env.staging
 env/.env.local
-.env
