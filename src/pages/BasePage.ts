@@ -18,7 +18,7 @@ export abstract class BasePage {
   }
 
   async goto(path: string): Promise<void> {
-    await this.page.goto(path);
+    await this.page.goto(path, { waitUntil: 'domcontentloaded' });
     await this.waitForLoaders();
   }
 

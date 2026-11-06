@@ -35,13 +35,13 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
     await expect(personalDetailsPage.employeeId).toHaveValue(employee.employeeId);
   });
 
-  test('2. new employee is searchable in the PIM list', async ({ employeeListPage }) => {
+  test('2. new employee is searchable in the PIM list', { tag: TAGS.smoke }, async ({ employeeListPage }) => {
     await employeeListPage.open();
     await employeeListPage.searchByEmployeeId(employee.employeeId);
     await employeeListPage.expectEmployeeListed(employee.employeeId, employee.firstName, employee.lastName);
   });
 
-  test('3. admin creates an ESS login for the employee', { tag: TAGS.rbac }, async ({ addSystemUserPage, systemUsersPage }) => {
+  test('3. admin creates an ESS login for the employee', { tag: [TAGS.rbac, TAGS.smoke] }, async ({ addSystemUserPage, systemUsersPage }) => {
     await addSystemUserPage.open();
     await addSystemUserPage.createUser(essUser);
     userExists = true;

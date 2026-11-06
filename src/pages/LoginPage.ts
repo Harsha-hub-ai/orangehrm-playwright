@@ -21,7 +21,7 @@ export class LoginPage extends BasePage {
 
   async open(): Promise<void> {
     await step('Open login page', async () => {
-      await this.page.goto(ROUTES.login);
+      await this.page.goto(ROUTES.login, { waitUntil: 'domcontentloaded' });
       await expect(this.username).toBeVisible();
     });
   }
