@@ -1,0 +1,15 @@
+node_modules/
+.auth/
+test-results/
+blob-report/
+playwright/.cache/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Real secrets never get committed - only the template and the public demo env
+env/.env.qa
+env/.env.staging
+env/.env.local
+.env

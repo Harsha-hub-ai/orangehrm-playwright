@@ -1,0 +1,33 @@
+{
+  "name": "orangehrm-playwright-automation",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript automation framework for the OrangeHRM employee lifecycle",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "cross-env HEADLESS=false playwright test --project=chromium",
+    "test:chromium": "playwright test --project=chromium",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:e2e": "playwright test --grep @e2e",
+    "test:rbac": "playwright test --grep @rbac",
+    "test:auth": "playwright test --grep @auth",
+    "test:demo": "cross-env TEST_ENV=demo playwright test",
+    "test:qa": "cross-env TEST_ENV=qa playwright test",
+    "test:staging": "cross-env TEST_ENV=staging playwright test",
+    "report": "playwright show-report reports/html-report",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf reports/html-report reports/junit reports/json test-results .auth"
+  },
+  "keywords": ["playwright", "orangehrm", "qa", "automation", "pom"],
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "1.48.2",
+    "@types/node": "^20.14.0",
+    "cross-env": "^7.0.3",
+    "dotenv": "^16.4.5",
+    "rimraf": "^5.0.10",
+    "typescript": "^5.5.4"
+  },
+  "engines": { "node": ">=18" }
+}

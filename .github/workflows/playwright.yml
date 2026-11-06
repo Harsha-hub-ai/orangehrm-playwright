@@ -1,0 +1,90 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'demo'
+        type: choice
+        options: [demo, qa, staging]
+      tag:
+        description: 'Tag filter (e.g. @smoke, @regression, @rbac). Empty = all'
+        required: false
+        default: ''
+
+jobs:
+  test:
+    name: ${{ matrix.project }} (${{ github.event.inputs.environment || 'demo' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox]
+    env:
+      CI: true
+      TEST_ENV: ${{ github.event.inputs.environment || 'demo' }}
+      # For qa/staging, store these as repository secrets. Demo values come from env/.env.demo
+      BASE_URL: ${{ secrets.BASE_URL }}
+      ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.project }}
+
+      - name: Run tests
+        run: |
+          # Empty secrets must not override values from the env file
+          [ -z "$BASE_URL" ] && unset BASE_URL
+          [ -z "$ADMIN_USERNAME" ] && unset ADMIN_USERNAME
+          [ -z "$ADMIN_PASSWORD" ] && unset ADMIN_PASSWORD
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            npx playwright test --project=${{ matrix.project }} --grep "${{ github.event.inputs.tag }}"
+          else
+            npx playwright test --project=${{ matrix.project }}
+          fi
+
+      - name: Upload HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-report-${{ matrix.project }}
+          path: reports/html-report
+          retention-days: 30
+
+      - name: Upload JUnit / JSON results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.project }}
+          path: |
+            reports/junit
+            reports/json
+          retention-days: 30
+
+      - name: Upload screenshots, videos and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-artifacts-${{ matrix.project }}
+          path: test-results
+          retention-days: 14
