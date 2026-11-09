@@ -13,6 +13,12 @@ on:
         default: 'demo'
         type: choice
         options: [demo, qa, staging]
+      browser:
+        description: 'Browser project to run'
+        required: true
+        default: 'all'
+        type: choice
+        options: [chromium, firefox, all]
       tag:
         description: 'Tag filter (e.g. @smoke, @regression, @rbac). Empty = all'
         required: false
@@ -26,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, firefox]
+        project: ${{ github.event_name == 'workflow_dispatch' && inputs.browser != 'all' && fromJSON(format('["{0}"]', inputs.browser)) || fromJSON('["chromium","firefox"]') }}
     env:
       CI: true
       TEST_ENV: ${{ github.event.inputs.environment || 'demo' }}
