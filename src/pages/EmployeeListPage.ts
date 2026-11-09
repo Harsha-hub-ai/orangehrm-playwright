@@ -1,4 +1,4 @@
-import { Locator, Page, expect } from '@playwright/test';
+import { Locator, Page, Response, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 import { ROUTES } from '../constants/routes';
 import { MESSAGES } from '../constants/messages';
@@ -9,6 +9,7 @@ export class EmployeeListPage extends BasePage {
   readonly searchButton: Locator;
   readonly resultRows: Locator;
   readonly confirmDeleteButton: Locator;
+  private initialEmployeeListRequestCompletion?: Promise<void>;
 
   constructor(page: Page) {
     super(page);
@@ -19,8 +20,40 @@ export class EmployeeListPage extends BasePage {
   }
 
   async open(): Promise<void> {
-    await this.goto(ROUTES.employeeList);
-    await expect(this.employeeIdFilter).toBeVisible();
+    const initialResponsePromise = this.waitForEmployeeListResponse();
+    const completion = initialResponsePromise.then(async (response) => {
+      const error = await response.finished();
+      if (error) throw error;
+      expect(response.ok()).toBeTruthy();
+    });
+
+    void completion.catch(() => undefined);
+    this.initialEmployeeListRequestCompletion = completion;
+
+    try {
+      await this.goto(ROUTES.employeeList);
+      await expect(this.employeeIdFilter).toBeVisible();
+    } catch (error) {
+      if (this.initialEmployeeListRequestCompletion === completion) {
+        this.initialEmployeeListRequestCompletion = undefined;
+      }
+      throw error;
+    }
+  }
+
+  // The trace shows one initial unfiltered request per Employee List navigation.
+  private waitForEmployeeListResponse(employeeId?: string): Promise<Response> {
+    return this.page.waitForResponse((response) => {
+      const request = response.request();
+      const url = new URL(response.url());
+
+      return request.method() === 'GET'
+        && request.frame() === this.page.mainFrame()
+        && url.pathname === '/web/index.php/api/v2/pim/employees'
+        && (employeeId === undefined
+          ? !url.searchParams.has('employeeId')
+          : url.searchParams.get('employeeId') === employeeId);
+    });
   }
 
   rowByEmployeeId(employeeId: string): Locator {
@@ -30,7 +63,23 @@ export class EmployeeListPage extends BasePage {
   async searchByEmployeeId(employeeId: string): Promise<void> {
     await step(`Search employee by Id ${employeeId}`, async () => {
       await this.employeeIdFilter.fill(employeeId);
+      const responsePromise = this.waitForEmployeeListResponse(employeeId);
+      await this.initialEmployeeListRequestCompletion;
       await this.searchButton.click();
+
+      const response = await responsePromise;
+      expect(response.ok()).toBeTruthy();
+
+      const body: unknown = await response.json();
+      expect(body).toMatchObject({ data: expect.any(Array) });
+      const employees = (body as { data: unknown[] }).data;
+      expect(employees.every((employee) => (
+        typeof employee === 'object'
+        && employee !== null
+        && 'employeeId' in employee
+        && employee.employeeId === employeeId
+      ))).toBeTruthy();
+
       await this.waitForLoaders();
     });
   }
