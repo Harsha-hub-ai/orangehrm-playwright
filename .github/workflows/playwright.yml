@@ -54,8 +54,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps ${{ matrix.project }}
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium firefox
 
       - name: Run tests
         run: |
