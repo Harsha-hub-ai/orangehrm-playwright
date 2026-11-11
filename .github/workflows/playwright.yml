@@ -58,13 +58,16 @@ jobs:
         run: npx playwright install --with-deps chromium firefox
 
       - name: Run tests
+        env:
+          PLAYWRIGHT_TAG: ${{ github.event.inputs.tag }}
         run: |
           # Empty secrets must not override values from the env file
           [ -z "$BASE_URL" ] && unset BASE_URL
           [ -z "$ADMIN_USERNAME" ] && unset ADMIN_USERNAME
           [ -z "$ADMIN_PASSWORD" ] && unset ADMIN_PASSWORD
-          if [ -n "${{ github.event.inputs.tag }}" ]; then
-            npx playwright test --project=${{ matrix.project }} --grep "${{ github.event.inputs.tag }}"
+          if [ -n "$PLAYWRIGHT_TAG" ]; then
+            node -e 'new RegExp(process.env.PLAYWRIGHT_TAG)'
+            npx playwright test --project=${{ matrix.project }} --grep "$PLAYWRIGHT_TAG"
           else
             npx playwright test --project=${{ matrix.project }}
           fi
