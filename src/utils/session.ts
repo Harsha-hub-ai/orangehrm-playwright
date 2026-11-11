@@ -3,6 +3,7 @@ import { ENV } from '../../config/environment';
 import { ADMIN_STORAGE_STATE } from '../constants/paths';
 import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { logger } from './logger';
 
 export interface Session {
   context: BrowserContext;
@@ -32,6 +33,15 @@ export async function loginInNewContext(browser: Browser, username: string, pass
 /** New context re-using the saved admin session (used for cleanup hooks). */
 export async function adminContext(browser: Browser): Promise<Session> {
   const context = await browser.newContext({ baseURL: ENV.baseURL, storageState: ADMIN_STORAGE_STATE });
-  const page = await context.newPage();
-  return { context, page };
+  try {
+    const page = await context.newPage();
+    return { context, page };
+  } catch (error) {
+    try {
+      await context.close();
+    } catch (closeError) {
+      logger.error('Failed to close browser context after page creation failed', closeError);
+    }
+    throw error;
+  }
 }

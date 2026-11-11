@@ -1,3 +1,4 @@
+import type { BrowserContext } from '@playwright/test';
 import { test, expect } from '../../src/fixtures/test-fixtures';
 import { TAGS } from '../../src/constants/tags';
 import { ROUTES } from '../../src/constants/routes';
@@ -23,10 +24,14 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
   let employeeExists = false;
   let userExists = false;
 
-  test('1. admin creates a new employee', { tag: TAGS.smoke }, async ({ addEmployeePage, personalDetailsPage }) => {
+  test('1. admin creates a new employee', { tag: [TAGS.smoke, TAGS.rbac] }, async ({ addEmployeePage, employeeListPage, personalDetailsPage }) => {
+    await employeeListPage.open();
+    await employeeListPage.searchByEmployeeId(employee.employeeId);
+    await expect(employeeListPage.rowByEmployeeId(employee.employeeId)).toHaveCount(0);
+
     await addEmployeePage.open();
-    empNumber = await addEmployeePage.createEmployee(employee);
     employeeExists = true;
+    empNumber = await addEmployeePage.createEmployee(employee);
     logger.info(`Created employee ${employee.firstName} (Id ${employee.employeeId}, empNumber ${empNumber})`);
 
     await personalDetailsPage.open(empNumber);
@@ -42,9 +47,13 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
   });
 
   test('3. admin creates an ESS login for the employee', { tag: [TAGS.rbac, TAGS.smoke] }, async ({ addSystemUserPage, systemUsersPage }) => {
+    await systemUsersPage.open();
+    await systemUsersPage.searchByUsername(essUser.username);
+    await expect(systemUsersPage.rowByUsername(essUser.username)).toHaveCount(0);
+
     await addSystemUserPage.open();
-    await addSystemUserPage.createUser(essUser);
     userExists = true;
+    await addSystemUserPage.createUser(essUser);
 
     await systemUsersPage.searchByUsername(essUser.username);
     await systemUsersPage.expectUserListed(essUser.username, 'ESS');
@@ -90,7 +99,7 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
     await employeeListPage.expectEmployeeListed(employee.employeeId, employee.firstName, update.lastName);
   });
 
-  test('6. admin deletes the ESS user and the employee', async ({ systemUsersPage, employeeListPage }) => {
+  test('6. admin deletes the ESS user and the employee', { tag: TAGS.rbac }, async ({ systemUsersPage, employeeListPage }) => {
     await systemUsersPage.open();
     await systemUsersPage.searchByUsername(essUser.username);
     await systemUsersPage.deleteUser(essUser.username);
@@ -123,8 +132,16 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
   test.afterAll(async ({ browser }) => {
     if (!userExists && !employeeExists) return;
     logger.warn('Lifecycle did not finish - cleaning up leftover test data');
-    const { context, page } = await adminContext(browser);
+    let context: BrowserContext | undefined;
+    let cleanupError: unknown;
+    let hasCleanupError = false;
+    let contextCloseError: unknown;
+    let hasContextCloseError = false;
     try {
+      const session = await adminContext(browser);
+      context = session.context;
+      const { page } = session;
+
       if (userExists) {
         const users = new SystemUsersPage(page);
         await users.open();
@@ -139,8 +156,20 @@ test.describe('Employee lifecycle', { tag: [TAGS.e2e, TAGS.employee, TAGS.regres
       }
     } catch (error) {
       logger.error('Cleanup failed', error);
+      cleanupError = error;
+      hasCleanupError = true;
     } finally {
-      await context.close();
+      if (context) {
+        try {
+          await context.close();
+        } catch (error) {
+          logger.error('Failed to close cleanup context', error);
+          contextCloseError = error;
+          hasContextCloseError = true;
+        }
+      }
     }
+    if (hasCleanupError) throw cleanupError;
+    if (hasContextCloseError) throw contextCloseError;
   });
 });

@@ -28,7 +28,7 @@ export class SystemUsersPage extends BasePage {
   }
 
   rowByUsername(username: string): Locator {
-    return this.resultRows.filter({ hasText: username });
+    return this.resultRows.filter({ has: this.page.getByText(username, { exact: true }) });
   }
 
   async searchByUsername(username: string): Promise<void> {

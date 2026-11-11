@@ -57,7 +57,7 @@ export class EmployeeListPage extends BasePage {
   }
 
   rowByEmployeeId(employeeId: string): Locator {
-    return this.resultRows.filter({ hasText: employeeId });
+    return this.resultRows.filter({ has: this.page.getByText(employeeId, { exact: true }) });
   }
 
   async searchByEmployeeId(employeeId: string): Promise<void> {
