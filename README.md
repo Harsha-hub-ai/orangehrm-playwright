@@ -9,13 +9,13 @@ Target application (default): <https://opensource-demo.orangehrmlive.com>
 
 ## 1. What is covered
 
-| Area | Spec | What is verified |
-|------|------|------------------|
-| Authentication | `tests/auth/login.spec.ts` | Valid login, invalid password, unknown user, required-field validation, logout + protected-route redirect |
-| Employee creation | `tests/employee/employee-lifecycle.spec.ts` (step 1–2) | Employee created with unique data, persisted, searchable in PIM |
-| Role-based validation | lifecycle step 3–4, `tests/rbac/admin-access.spec.ts` | Admin sees Admin/PIM; ESS user created for the employee, logs in, sees only self-service menus, direct URL to Admin is blocked |
-| Employee update | lifecycle step 5 | Last name, Other Id, Driver's License, Marital Status updated and verified after reload and in the PIM list |
-| Employee deletion | lifecycle step 6–7 | ESS user + employee deleted, "No Records Found" verified, deleted user can no longer log in |
+| Area                  | Spec                                                   | What is verified                                                                                                               |
+| --------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Authentication        | `tests/auth/login.spec.ts`                             | Valid login, invalid password, unknown user, required-field validation, logout + protected-route redirect                      |
+| Employee creation     | `tests/employee/employee-lifecycle.spec.ts` (step 1–2) | Employee created with unique data, persisted, searchable in PIM                                                                |
+| Role-based validation | lifecycle step 3–4, `tests/rbac/admin-access.spec.ts`  | Admin sees Admin/PIM; ESS user created for the employee, logs in, sees only self-service menus, direct URL to Admin is blocked |
+| Employee update       | lifecycle step 5                                       | Last name, Other Id, Driver's License, Marital Status updated and verified after reload and in the PIM list                    |
+| Employee deletion     | lifecycle step 6–7                                     | ESS user + employee deleted, "No Records Found" verified, deleted user can no longer log in                                    |
 
 The lifecycle runs **serially** because each step depends on the previous one. An `afterAll` hook
 attempts best-effort cleanup if a step fails midway; cleanup failures are logged.
@@ -115,23 +115,23 @@ Unset shell credentials after use if they should not remain in the current termi
 
 ## 4. Execution
 
-| Command | Description |
-|---------|-------------|
-| `npm test` | Run all tests in both configured projects (Chromium and Firefox); defaults to `demo` |
-| `npm run test:chromium` | Run all tests in Chromium |
-| `npx playwright test --project=firefox` | Run all tests in Firefox |
-| `npm run test:headed` | Run Chromium tests with a visible browser |
-| `npm run test:smoke` | Run tests tagged `@smoke` |
-| `npm run test:regression` | Run tests tagged `@regression` |
-| `npm run test:e2e` | Run tests tagged `@e2e` (employee lifecycle) |
-| `npm run test:rbac` | Run tests tagged `@rbac` |
-| `npm run test:auth` | Run tests tagged `@auth` |
-| `npm run test:demo` | Run all tests using the `demo` environment |
-| `npm run test:qa` | Run all tests using the `qa` environment |
-| `npm run test:staging` | Run all tests using the `staging` environment |
-| `npx playwright test --ui` | Launch Playwright UI mode for interactive test exploration and debugging. |
-| `npm run report` | Open the last HTML report |
-| `npm run typecheck` | Run the TypeScript compile check |
+| Command                                 | Description                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| `npm test`                              | Run all tests in both configured projects (Chromium and Firefox); defaults to `demo` |
+| `npm run test:chromium`                 | Run all tests in Chromium                                                            |
+| `npx playwright test --project=firefox` | Run all tests in Firefox                                                             |
+| `npm run test:headed`                   | Run Chromium tests with a visible browser                                            |
+| `npm run test:smoke`                    | Run tests tagged `@smoke`                                                            |
+| `npm run test:regression`               | Run tests tagged `@regression`                                                       |
+| `npm run test:e2e`                      | Run tests tagged `@e2e` (employee lifecycle)                                         |
+| `npm run test:rbac`                     | Run tests tagged `@rbac`                                                             |
+| `npm run test:auth`                     | Run tests tagged `@auth`                                                             |
+| `npm run test:demo`                     | Run all tests using the `demo` environment                                           |
+| `npm run test:qa`                       | Run all tests using the `qa` environment                                             |
+| `npm run test:staging`                  | Run all tests using the `staging` environment                                        |
+| `npx playwright test --ui`              | Launch Playwright UI mode for interactive test exploration and debugging.            |
+| `npm run report`                        | Open the last HTML report                                                            |
+| `npm run typecheck`                     | Run the TypeScript compile check                                                     |
 
 The Playwright configuration defaults to headless execution. `test:headed` sets `HEADLESS=false` for Chromium. To run Firefox headed, or to choose a project and tag together, use Playwright CLI options and the `HEADLESS` environment variable:
 
@@ -154,27 +154,27 @@ Other supported environment overrides include `RETRIES`, `WORKERS`, and `LOG_LEV
 
 ## 5. Reporting & observability
 
-* **HTML report** – `reports/html-report/index.html` (`npm run report`), with nested steps from `test.step`.
-* **JUnit XML** – `reports/junit/results.xml`; **JSON** – `reports/json/results.json`.
-* **On failure** – screenshots, videos, and Playwright traces are retained under `test-results/` and linked from the HTML report (`screenshot: only-on-failure`, `video: retain-on-failure`, `trace: retain-on-failure`). These artifacts can be inspected with the HTML report or Playwright's `show-trace` command.
-* **Console logs** – timestamped logger, level controlled by `LOG_LEVEL`.
-* **GitHub Actions artifacts** – The HTML report and JUnit/JSON result upload steps are attempted after every job run; files are available when they were successfully generated (30-day retention). Screenshots, videos, and traces from `test-results/` are uploaded only when the job fails (14-day retention).
+- **HTML report** – `reports/html-report/index.html` (`npm run report`), with nested steps from `test.step`.
+- **JUnit XML** – `reports/junit/results.xml`; **JSON** – `reports/json/results.json`.
+- **On failure** – screenshots, videos, and Playwright traces are retained under `test-results/` and linked from the HTML report (`screenshot: only-on-failure`, `video: retain-on-failure`, `trace: retain-on-failure`). These artifacts can be inspected with the HTML report or Playwright's `show-trace` command.
+- **Console logs** – timestamped logger, level controlled by `LOG_LEVEL`.
+- **GitHub Actions artifacts** – The HTML report and JUnit/JSON result upload steps are attempted after every job run; files are available when they were successfully generated (30-day retention). Screenshots, videos, and traces from `test-results/` are uploaded only when the job fails (14-day retention).
 
 ### Tagging strategy
 
 Tags use Playwright's native `tag` option and are defined centrally in `src/constants/tags.ts`.
 
-| Tag | Purpose |
-|-----|---------|
-| `@smoke` | Critical-path checks for quick feedback |
-| `@regression` | Full regression coverage |
-| `@e2e` | Multi-step business flows |
-| `@auth` | Login / logout |
-| `@employee` | PIM employee features |
-| `@rbac` | Role-based access control |
-| `@negative` | Invalid input / error handling |
+| Tag           | Purpose                                 |
+| ------------- | --------------------------------------- |
+| `@smoke`      | Critical-path checks for quick feedback |
+| `@regression` | Full regression coverage                |
+| `@e2e`        | Multi-step business flows               |
+| `@auth`       | Login / logout                          |
+| `@employee`   | PIM employee features                   |
+| `@rbac`       | Role-based access control               |
+| `@negative`   | Invalid input / error handling          |
 
-Tags on a `describe` are inherited by its tests, so a test can be selected by feature *and* level.
+Tags on a `describe` are inherited by its tests, so a test can be selected by feature _and_ level.
 
 ---
 
@@ -184,15 +184,38 @@ The workflow in `.github/workflows/playwright.yml` runs on pushes and pull reque
 
 For a manual run, choose:
 
-* **Environment:** `demo`, `qa`, or `staging`.
-* **Browser:** `chromium`, `firefox`, or `all` (the default).
-* **Tag:** an optional Playwright grep expression such as `@smoke` or `@regression`; leave it empty to run all tests.
+- **Environment:** `demo`, `qa`, or `staging`.
+- **Browser:** `chromium`, `firefox`, or `all` (the default).
+- **Tag:** an optional Playwright grep expression such as `@smoke` or `@regression`; leave it empty to run all tests.
 
 The committed `env/.env.demo` file is available in a clean checkout. The QA and staging environment files are Git-ignored and are not present in a clean GitHub Actions checkout. For clean GitHub Actions QA/staging runs, configure `BASE_URL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` as repository secrets. The workflow unsets empty secrets so the environment loader can use the selected environment file, but that fallback works only if the corresponding file exists in the runner workspace. View results in the workflow run's **Actions** page and download its report/results artifacts when generated, or failure artifacts when the job fails.
 
 ---
 
-## 7. Key design decisions
+## 7. Assessment Execution Results
+
+The Playwright automation suite was successfully executed through GitHub Actions
+on both configured browsers.
+
+| Browser  | Tests Passed | Status |
+| -------- | ------------ | ------ |
+| Chromium | 15/15        | Passed |
+| Firefox  | 15/15        | Passed |
+
+**GitHub Actions Execution:**
+
+[View Successful Workflow Run](https://github.com/Harsha-hub-ai/orangehrm-playwright/actions/runs/43051323695)
+
+The workflow generated and uploaded the following artifacts:
+
+- Chromium HTML Report
+- Firefox HTML Report
+- Chromium Test Results
+- Firefox Test Results
+
+These artifacts can be downloaded from the GitHub Actions workflow run.
+
+## 8. Key design decisions
 
 1. **Page Object Model with a `BasePage`.** OrangeHRM uses custom widgets (div-based selects,
    autocompletes, toasts, async loaders). These are wrapped once in `BasePage`
@@ -221,9 +244,9 @@ The committed `env/.env.demo` file is available in a clean checkout. The QA and 
 
 ---
 
-## 8. Assumptions, limitations and deliverables
+## 9. Assumptions, limitations and deliverables
 
-* **Application dependency:** The default target is the public OrangeHRM demo. It is shared, may be slow or temporarily unavailable, and is periodically reset; this can affect test stability and persisted data. Dedicated QA/staging environments can be selected with the corresponding configuration.
-* **Browser scope:** Only Chromium and Firefox are configured and covered by the test projects; WebKit is not included.
-* **Application assumptions:** Selectors and expected behavior target OrangeHRM 5.x. The employee lifecycle depends on ordered steps and generated test data, and cleanup attempts to remove records left by an interrupted lifecycle.
-* **Deliverables:** The repository contains the TypeScript Playwright framework, test specifications, environment/configuration examples, GitHub Actions workflow, and generated HTML/JUnit/JSON reports and failure artifacts when tests are run. Generated reports and test results are local/CI outputs, not committed source deliverables.
+- **Application dependency:** The default target is the public OrangeHRM demo. It is shared, may be slow or temporarily unavailable, and is periodically reset; this can affect test stability and persisted data. Dedicated QA/staging environments can be selected with the corresponding configuration.
+- **Browser scope:** Only Chromium and Firefox are configured and covered by the test projects; WebKit is not included.
+- **Application assumptions:** Selectors and expected behavior target OrangeHRM 5.x. The employee lifecycle depends on ordered steps and generated test data, and cleanup attempts to remove records left by an interrupted lifecycle.
+- **Deliverables:** The repository contains the TypeScript Playwright framework, test specifications, environment/configuration examples, GitHub Actions workflow, and generated HTML/JUnit/JSON reports and failure artifacts when tests are run. Generated reports and test results are local/CI outputs, not committed source deliverables.
