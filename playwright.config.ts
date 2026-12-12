@@ -1,10 +1,10 @@
-import { defineConfig, devices } from '@playwright/test';
-import { ENV } from './config/environment';
-import { ADMIN_STORAGE_STATE } from './src/constants/paths';
+import { defineConfig, devices } from "@playwright/test";
+import { ENV } from "./config/environment";
+import { ADMIN_STORAGE_STATE } from "./src/constants/paths";
 
 export default defineConfig({
-  testDir: './tests',
-  outputDir: './test-results', // screenshots, videos, traces per test
+  testDir: "./tests",
+  outputDir: "./test-results", // screenshots, videos, traces per test
   timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
@@ -13,10 +13,10 @@ export default defineConfig({
   workers: ENV.workers,
 
   reporter: [
-    ['list'],
-    ['html', { outputFolder: 'reports/html-report', open: 'never' }],
-    ['junit', { outputFile: 'reports/junit/results.xml' }],
-    ['json', { outputFile: 'reports/json/results.json' }],
+    ["list"],
+    ["html", { outputFolder: "reports/html-report", open: "never" }],
+    ["junit", { outputFile: "reports/junit/results.xml" }],
+    ["json", { outputFile: "reports/json/results.json" }],
   ],
 
   use: {
@@ -25,26 +25,37 @@ export default defineConfig({
     viewport: { width: 1440, height: 900 },
     actionTimeout: 20_000,
     navigationTimeout: 60_000,
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    trace: 'retain-on-failure',
+    screenshot: "only-on-failure",
+    video: "retain-on-failure",
+    trace: "retain-on-failure",
   },
 
   projects: [
     {
-      name: 'setup',
+      name: "setup",
       testMatch: /.*\.setup\.ts/,
-      use: { ...devices['Desktop Firefox'] },
+      use: {
+        ...devices["Desktop Firefox"],
+        storageState: { cookies: [], origins: [] },
+      },
     },
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, storageState: ADMIN_STORAGE_STATE },
-      dependencies: ['setup'],
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        storageState: ADMIN_STORAGE_STATE,
+      },
+      dependencies: ["setup"],
     },
     {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 }, storageState: ADMIN_STORAGE_STATE },
-      dependencies: ['setup'],
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        viewport: { width: 1440, height: 900 },
+        storageState: ADMIN_STORAGE_STATE,
+      },
+      dependencies: ["setup"],
     },
   ],
 

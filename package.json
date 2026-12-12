@@ -12,6 +12,7 @@
     "test:e2e": "playwright test --grep @e2e",
     "test:rbac": "playwright test --grep @rbac",
     "test:auth": "playwright test --grep @auth",
+    "test:api": "playwright test tests/api --project=chromium",
     "test:demo": "cross-env TEST_ENV=demo playwright test",
     "test:qa": "cross-env TEST_ENV=qa playwright test",
     "test:staging": "cross-env TEST_ENV=staging playwright test",
@@ -19,7 +20,13 @@
     "typecheck": "tsc --noEmit",
     "clean": "rimraf reports/html-report reports/junit reports/json test-results .auth"
   },
-  "keywords": ["playwright", "orangehrm", "qa", "automation", "pom"],
+  "keywords": [
+    "playwright",
+    "orangehrm",
+    "qa",
+    "automation",
+    "pom"
+  ],
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "1.48.2",
@@ -29,5 +36,7 @@
     "rimraf": "^5.0.10",
     "typescript": "^5.5.4"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
