@@ -8,21 +8,21 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: 'Target environment'
+        description: "Target environment"
         required: true
-        default: 'demo'
+        default: "demo"
         type: choice
         options: [demo, qa, staging]
       browser:
-        description: 'Browser project to run'
+        description: "Browser project to run"
         required: true
-        default: 'all'
+        default: "all"
         type: choice
         options: [chromium, firefox, all]
       tag:
-        description: 'Tag filter (e.g. @smoke, @regression, @rbac). Empty = all'
+        description: "Tag filter (e.g. @smoke, @regression, @rbac). Empty = all"
         required: false
-        default: ''
+        default: ""
 
 jobs:
   test:
@@ -60,16 +60,26 @@ jobs:
       - name: Run tests
         env:
           PLAYWRIGHT_TAG: ${{ github.event.inputs.tag }}
+          PROJECT: ${{ matrix.project }}
         run: |
           # Empty secrets must not override values from the env file
           [ -z "$BASE_URL" ] && unset BASE_URL
           [ -z "$ADMIN_USERNAME" ] && unset ADMIN_USERNAME
           [ -z "$ADMIN_PASSWORD" ] && unset ADMIN_PASSWORD
+
           if [ -n "$PLAYWRIGHT_TAG" ]; then
-            node -e 'new RegExp(process.env.PLAYWRIGHT_TAG)'
-            npx playwright test --project=${{ matrix.project }} --grep "$PLAYWRIGHT_TAG"
+          case "$PLAYWRIGHT_TAG" in
+              @smoke|@regression|@e2e|@auth|@api|@employee|@rbac|@negative)
+                ;;
+              *)
+                echo "Invalid tag filter: $PLAYWRIGHT_TAG"
+                exit 1
+                ;;
+            esac
+
+            npx playwright test --project="$PROJECT" --grep "$PLAYWRIGHT_TAG"
           else
-            npx playwright test --project=${{ matrix.project }}
+            npx playwright test --project="$PROJECT"
           fi
 
       - name: Upload HTML report
